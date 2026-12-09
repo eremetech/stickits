@@ -1,0 +1,27 @@
+name: Release Stickits
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-15
+    env:
+      STICKITS_GOOGLE_CLIENT_ID: ${{ vars.STICKITS_GOOGLE_CLIENT_ID }}
+      STICKITS_GOOGLE_DESKTOP_KEY: ${{ secrets.STICKITS_GOOGLE_DESKTOP_KEY }}
+      STICKITS_MICROSOFT_CLIENT_ID: ${{ vars.STICKITS_MICROSOFT_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run native tests
+        run: xcodebuild -project Stickits.xcodeproj -scheme Stickits -destination 'platform=macOS' -derivedDataPath build/DerivedData -parallel-testing-enabled NO test
+      - name: Build universal disk image
+        run: bash scripts/package.sh
+      - name: Publish disk image and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/DerivedData/Build/Products/Release/Stickits.app/Contents/Info.plist)
+          test "$GITHUB_REF_NAME" = "v$version"
+          gh release create "$GITHUB_REF_NAME" build/release/*.dmg build/release/*.sha256 --verify-tag --generate-notes --title "Stickits $version"
+

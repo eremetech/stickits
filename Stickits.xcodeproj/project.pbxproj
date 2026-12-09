@@ -1,0 +1,35 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 77;
+ objects = {
+B00000000000000000000001 = {isa = PBXNativeTarget; buildConfigurationList = B00000000000000000000006; buildPhases = (B00000000000000000000004, B00000000000000000000005); buildRules = (); dependencies = (B00000000000000000000009); fileSystemSynchronizedGroups = (B00000000000000000000002); name = StickitsTests; productName = StickitsTests; productReference = B00000000000000000000003; productType = "com.apple.product-type.bundle.unit-test";};
+B00000000000000000000002 = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>";};
+B00000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = StickitsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR;};
+B00000000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+B00000000000000000000005 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+B00000000000000000000006 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000007, B00000000000000000000008); defaultConfigurationName = Release; defaultConfigurationIsVisible = 0;};
+B00000000000000000000007 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CODE_SIGN_IDENTITY = "-"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = org.stickits.tests; PRODUCT_NAME = StickitsTests; BUNDLE_LOADER = "$(TEST_HOST)"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stickits.app/Contents/MacOS/Stickits"; };};
+B00000000000000000000008 = {isa = XCBuildConfiguration; name = Release; buildSettings = {CODE_SIGN_IDENTITY = "-"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = org.stickits.tests; PRODUCT_NAME = StickitsTests; BUNDLE_LOADER = "$(TEST_HOST)"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stickits.app/Contents/MacOS/Stickits"; };};
+B00000000000000000000009 = {isa = PBXTargetDependency; target = A00000000000000000000005; targetProxy = B0000000000000000000000A;};
+B0000000000000000000000A = {isa = PBXContainerItemProxy; containerPortal = A00000000000000000000001; proxyType = 1; remoteGlobalIDString = A00000000000000000000005; remoteInfo = Stickits;};
+
+  A00000000000000000000001 = {isa = PBXProject; buildConfigurationList = A0000000000000000000000A; compatibilityVersion = "Xcode 16.0"; developmentRegion = en; knownRegions = (en, Base); mainGroup = A00000000000000000000002; productRefGroup = A00000000000000000000004; targets = (A00000000000000000000005, B00000000000000000000001); };
+  A00000000000000000000002 = {isa = PBXGroup; children = (A00000000000000000000003, B00000000000000000000002, A00000000000000000000004); sourceTree = "<group>"; };
+  A00000000000000000000003 = {isa = PBXFileSystemSynchronizedRootGroup; path = Stickits; sourceTree = "<group>"; };
+  A00000000000000000000004 = {isa = PBXGroup; children = (A00000000000000000000009, B00000000000000000000003); name = Products; sourceTree = "<group>"; };
+  A00000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = A0000000000000000000000B; buildPhases = (A00000000000000000000006, A00000000000000000000007, A00000000000000000000008); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (A00000000000000000000003); name = Stickits; productName = Stickits; productReference = A00000000000000000000009; productType = "com.apple.product-type.application"; };
+  A00000000000000000000006 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A00000000000000000000007 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A00000000000000000000008 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A00000000000000000000009 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Stickits.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  A0000000000000000000000A = {isa = XCConfigurationList; buildConfigurations = (A0000000000000000000000C,A0000000000000000000000D); defaultConfigurationName = Release; defaultConfigurationIsVisible = 0; };
+  A0000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (A0000000000000000000000E,A0000000000000000000000F); defaultConfigurationName = Release; defaultConfigurationIsVisible = 0; };
+  A0000000000000000000000C = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SDKROOT = macosx; SUPPORTED_PLATFORMS = macosx; ALWAYS_SEARCH_USER_PATHS = NO; MACOSX_DEPLOYMENT_TARGET = 15.0; SWIFT_VERSION = 5.0; ENABLE_TESTABILITY = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ONLY_ACTIVE_ARCH = YES; }; };
+  A0000000000000000000000D = {isa = XCBuildConfiguration; name = Release; buildSettings = {SDKROOT = macosx; SUPPORTED_PLATFORMS = macosx; ALWAYS_SEARCH_USER_PATHS = NO; MACOSX_DEPLOYMENT_TARGET = 15.0; SWIFT_VERSION = 5.0; SWIFT_COMPILATION_MODE = wholemodule; ONLY_ACTIVE_ARCH = NO; }; };
+  A0000000000000000000000E = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CODE_SIGN_STYLE = Manual; CODE_SIGN_IDENTITY = "-"; ENABLE_HARDENED_RUNTIME = YES; ENABLE_APP_SANDBOX = NO; INFOPLIST_FILE = Config/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = org.stickits.desktop; PRODUCT_NAME = Stickits; MARKETING_VERSION = 0.1.0; CURRENT_PROJECT_VERSION = 1; }; };
+  A0000000000000000000000F = {isa = XCBuildConfiguration; name = Release; buildSettings = {CODE_SIGN_STYLE = Manual; CODE_SIGN_IDENTITY = "-"; ENABLE_HARDENED_RUNTIME = YES; ENABLE_APP_SANDBOX = NO; INFOPLIST_FILE = Config/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = org.stickits.desktop; PRODUCT_NAME = Stickits; MARKETING_VERSION = 0.1.0; CURRENT_PROJECT_VERSION = 1; }; };
+ };
+ rootObject = A00000000000000000000001;
+}
