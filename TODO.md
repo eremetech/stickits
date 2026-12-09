@@ -18,4 +18,4 @@ The native app, Xcode project, eight tests, MIT license, installation guide, and
 
 - [x] Rebuilt after the teardown fix. `build/release/Stickits-0.1.0-macOS.dmg` is a universal ad-hoc signed image with a matching `.sha256`.
 - [ ] Download or transfer the fresh DMG to a clean Mac, verify its checksum, drag the app to Applications, follow the documented first-launch approval, and create a note without Xcode.
-- [ ] Make the initial commit, choose and configure the GitHub remote, and set the OAuth registration variables described in the README. When ready to publish, push the source and the matching `v0.1.0` tag. Verify that the release workflow attaches the DMG and checksum. The local repository currently has no commits or remote.
+- [ ] The initial commit is `8c6a71b` on `master`. Choose and configure the GitHub remote, and set the OAuth registration variables described in the README. When ready to publish, push the source and the matching `v0.1.0` tag. Verify that the release workflow attaches the DMG and checksum. The local repository has no remote yet.
