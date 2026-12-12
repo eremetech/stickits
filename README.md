@@ -2,11 +2,13 @@
 
 Stickits is a native macOS menu-bar app for desktop notes. Write a paragraph, turn it into a checklist, and give individual tasks deadlines or notifications. Pin the notes you want to keep visible as you switch apps.
 
+<img src="docs/desktop-note.png" width="326" alt="A pinned desktop note with a dated checklist item and a collapsed Done section">
+
 ## Install
 
 Requires macOS 15 or later on Apple silicon or Intel.
 
-1. Open **Releases** on this repository and download the `Stickits-…-macOS.dmg` asset.
+1. Open the [latest GitHub release](https://github.com/eremetech/stickits/releases/latest) and download the `Stickits-…-macOS.dmg` asset.
 2. Open the disk image, drag **Stickits** to **Applications**, and launch it. The note icon in the menu bar opens your notes and settings.
 3. This first release is ad-hoc signed. If macOS asks for approval after the first launch attempt, use **System Settings → Privacy & Security → Open Anyway** and confirm. Managed Macs may restrict this option. [Apple’s first-launch guide](https://support.apple.com/en-us/102445)
 

@@ -23,5 +23,12 @@ jobs:
         run: |
           version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/DerivedData/Build/Products/Release/Stickits.app/Contents/Info.plist)
           test "$GITHUB_REF_NAME" = "v$version"
-          gh release create "$GITHUB_REF_NAME" build/release/*.dmg build/release/*.sha256 --verify-tag --generate-notes --title "Stickits $version"
+          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
+          Download the DMG below for macOS 15 or newer on Apple silicon or Intel. Open it, drag Stickits into Applications, and launch it. Your first note opens on the desktop.
+
+          This build is ad-hoc signed. If macOS requests first-launch approval, use **System Settings → Privacy & Security → Open Anyway**.
+
+          Notes, checklists, and local notifications work without an account. For Apple Reminders, Google Tasks, and Microsoft To Do, see the [account setup guide](https://github.com/eremetech/stickits#connect-a-task-list). Builds without bundled Google or Microsoft registrations ask for a desktop OAuth client ID.
+          EOF
+          gh release create "$GITHUB_REF_NAME" build/release/*.dmg build/release/*.sha256 --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md" --title "Stickits $version"
 

@@ -159,5 +159,22 @@ final class StickitsTests: XCTestCase {
         XCTAssertEqual(try workspace.context.fetchCount(FetchDescriptor<Memo>()), 0)
         XCTAssertEqual(try workspace.context.fetchCount(FetchDescriptor<Line>()), 0)
     }
+
+    @MainActor func testExpandingACollapsedNoteAfterItsDisplayDisappears() throws {
+        let (container, workspace) = try session()
+        let memo = workspace.newMemo()
+        let screen = try XCTUnwrap(NSScreen.main)
+        let original = NSRect(x: screen.visibleFrame.midX, y: screen.visibleFrame.minY - 900,
+                              width: 320, height: 250)
+        memo.frame = NSStringFromRect(original)
+        memo.collapsed = true
+        let controller = NoteWindow(memo: memo, workspace: workspace, offset: 0)
+        defer { finish(container, controller) }
+        XCTAssertTrue(NSScreen.screens.contains { $0.visibleFrame.contains(controller.window.frame) })
+        memo.collapsed = false
+        controller.apply()
+        XCTAssertEqual(controller.window.frame.size, original.size)
+        XCTAssertTrue(NSScreen.screens.contains { $0.visibleFrame.contains(controller.window.frame) })
+    }
 }
 

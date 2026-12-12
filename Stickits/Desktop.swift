@@ -75,13 +75,17 @@ final class NotePanel: NSPanel {
             window.setFrame(NSRect(x: expanded.minX, y: expanded.maxY - 36, width: expanded.width, height: 36), display: true)
         } else {
             window.maxSize = NSSize(width: 10000,height: 10000); window.minSize = NSSize(width: 230,height: 130)
-            if wasCollapsed { window.setFrame(expanded, display: true) }
+            if wasCollapsed {
+                window.setFrame(expanded, display: true)
+                keepVisible()
+                expanded = window.frame
+            }
         }
         wasCollapsed = memo.collapsed; memo.frame = NSStringFromRect(expanded)
     }
     func keepVisible() {
         let frame = window.frame
-        let best = NSScreen.screens.max { a, b in
+        let best = NSScreen.screens.filter { $0.visibleFrame.intersects(frame) }.max { a, b in
             let aa = frame.intersection(a.visibleFrame), bb = frame.intersection(b.visibleFrame)
             return aa.width * aa.height < bb.width * bb.height
         }
@@ -91,7 +95,10 @@ final class NotePanel: NSPanel {
         fixed.size.width = min(area.width, frame.width); fixed.size.height = min(area.height, frame.height)
         fixed.origin.x = min(max(frame.minX, area.minX), area.maxX - fixed.width)
         fixed.origin.y = min(max(frame.minY, area.minY), area.maxY - fixed.height)
-        if fixed != frame { window.setFrame(fixed, display: true) }
+        if fixed != frame {
+            window.setFrame(fixed, display: true)
+            remember()
+        }
     }
     func remember() {
         guard !adjusting else { return }
