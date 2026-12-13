@@ -3,6 +3,8 @@ import UserNotifications
 
 @MainActor final class Alerts: NSObject, UNUserNotificationCenterDelegate {
     private let center = UNUserNotificationCenter.current()
+    private var visualTimers = [UUID: Timer]()
+    var blink: ((UUID) -> Void)?
     var reveal: ((UUID) -> Void)?
     var report: ((String) -> Void)?
     func configure() { center.delegate = self }
@@ -11,7 +13,23 @@ import UserNotifications
             throw StickitsError.message("Allow notifications for Stickits in System Settings to receive task alerts.")
         }
     }
+    // Local notifications cover delivery after quit. The timer also works when the app is in the background.
+    func scheduleBlink(for line: Line) {
+        let id = line.id
+        visualTimers.removeValue(forKey: id)?.invalidate()
+        guard line.isTask, !line.done, let date = line.alert, date > Date() else { return }
+        let timer = Timer(fire: date, interval: 0, repeats: false) { [weak self] fired in
+            MainActor.assumeIsolated {
+                guard let self, self.visualTimers[id] === fired else { return }
+                self.visualTimers.removeValue(forKey: id)
+                self.blink?(id)
+            }
+        }
+        visualTimers[id] = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
     func cancel(_ id: UUID) {
+        visualTimers.removeValue(forKey: id)?.invalidate()
         center.removePendingNotificationRequests(withIdentifiers: [id.uuidString])
         center.removeDeliveredNotifications(withIdentifiers: [id.uuidString])
     }
@@ -28,6 +46,7 @@ import UserNotifications
     }
     func schedule(_ line: Line) {
         guard let request = Self.request(for: line) else { cancel(line.id); return }
+        scheduleBlink(for: line)
         center.add(request) { [weak self] error in
             if let error { Task { @MainActor in self?.report?(error.localizedDescription) } }
         }

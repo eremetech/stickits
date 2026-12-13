@@ -67,8 +67,10 @@ struct TaskFields: Codable, Equatable {
     var frame = ""
     var created: Date
     var targetData: Data?
+    @Attribute(.externalStorage) var desktopIconData: Data?
+    @Attribute(.externalStorage) var doneMarkData: Data?
     @Relationship(deleteRule: .cascade, inverse: \Line.memo) var lines: [Line] = []
-    init(title: String = "Untitled note", paper: String = "Butter") {
+    init(title: String = "Untitled note", paper: String = Paper.graphite.rawValue) {
         id = UUID(); self.title = title; self.paper = paper; created = .now
     }
     var target: ListTarget? {

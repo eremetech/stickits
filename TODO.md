@@ -1,5 +1,11 @@
 # Stickits release checks
 
+## Verified for 0.2.0 on December 13, 2026
+
+- All 17 native tests passed. They cover Settings selection, single- and double-click behavior, collapsed geometry, Graphite defaults, artwork persistence, and provider requests with simulated accounts.
+- A real run-loop timer fired for a rescheduled task and applied the reminder outline to a collapsed note. Cancelled and completed tasks stayed quiet.
+- Built the universal DMG and verified its signature, architectures, and disk image. Opened a store from the published 0.1.0 app with the packaged 0.2.0 app. The title, checklist, completion state, and window frame survived the upgrade.
+
 ## Verified on December 12, 2026
 
 - All nine native tests passed, including opening, editing, and deleting a note, and expanding a note after its saved display disappears. The test host exited cleanly.

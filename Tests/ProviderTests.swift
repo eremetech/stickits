@@ -1,5 +1,5 @@
 import XCTest
-import Foundation
+import AppKit
 import SwiftData
 import UserNotifications
 @testable import Stickits
@@ -70,6 +70,37 @@ final class ProviderTests: XCTestCase {
             XCTAssertEqual(pages, 2); XCTAssertEqual(rows.first?.fields.done, true)
         }
     }
+    @MainActor func testTaskReminderBlinksOnlyItsNoteAndRespectsChanges() throws {
+        let box = try ModelContainer(for: Memo.self, Line.self, TaskLink.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let alerts = Alerts()
+        let workspace = Workspace(container: box, defaults: UserDefaults(suiteName: UUID().uuidString)!, alerts: alerts)
+        let memo = workspace.newMemo()
+        memo.collapsed = true
+        let panel = NoteWindow(memo: memo, workspace: workspace, offset: 0)
+        defer { panel.detach() }
+        var fired = [UUID]()
+        alerts.blink = { id in fired.append(id); panel.blink() }
+        let line = try XCTUnwrap(memo.lines.first)
+        line.isTask = true
+        line.alert = Date().addingTimeInterval(60)
+        alerts.scheduleBlink(for: line)
+        line.alert = Date().addingTimeInterval(0.15)
+        alerts.scheduleBlink(for: line)
+        let cancelled = workspace.insert(after: line, in: memo, task: true)
+        cancelled.alert = line.alert
+        alerts.scheduleBlink(for: cancelled)
+        alerts.cancel(cancelled.id)
+        let finished = workspace.insert(after: cancelled, in: memo, task: true)
+        finished.alert = line.alert
+        alerts.scheduleBlink(for: finished)
+        workspace.toggle(finished)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        XCTAssertEqual(fired, [line.id])
+        XCTAssertNotNil(panel.window.contentView?.layer?.animation(forKey: "taskReminder"))
+        XCTAssertEqual(panel.window.frame.size, NoteWindow.iconSize)
+        XCTAssertTrue(memo.collapsed)
+    }
+
     @MainActor func testNotificationIdentityReschedulingAndCancellation() throws {
         let box = try ModelContainer(for: Memo.self, Line.self, TaskLink.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let note = Memo(title: "Friday"), task = Line(text: "Pick up prints", task: true)

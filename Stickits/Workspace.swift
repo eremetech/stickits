@@ -4,7 +4,8 @@ import SwiftUI
 import EventKit
 
 @MainActor final class Workspace: ObservableObject {
-    let context: ModelContext
+    private let container: ModelContainer
+    var context: ModelContext { container.mainContext }
     let alerts: Alerts
     let apple = AppleTasks()
     @Published var lists: [ListTarget]
@@ -14,18 +15,27 @@ import EventKit
     @Published var syncing = false
     @Published var problem: String?
     @Published var accountBusy = false
+    @Published var collapseToIcon: Bool {
+        didSet {
+            guard oldValue != collapseToIcon else { return }
+            defaults.set(collapseToIcon, forKey: "collapseToIcon")
+            collapseStyleChanged?()
+        }
+    }
     private var work: Task<Void, Never>?
     private var timer: Timer?
     private var again = false
     private var observers: [NSObjectProtocol] = []
+    var collapseStyleChanged: (() -> Void)?
     var notesChanged: (() -> Void)?
     var createNote: (() -> Void)?
     var windowChanged: ((Memo) -> Void)?
     var showSettings: (() -> Void)?
     var deleteNote: ((Memo) -> Void)?
     private let defaults: UserDefaults
-    init(context: ModelContext, defaults: UserDefaults = .standard, alerts: Alerts) {
-        self.context = context; self.defaults = defaults; self.alerts = alerts
+    init(container: ModelContainer, defaults: UserDefaults = .standard, alerts: Alerts) {
+        self.container = container; self.defaults = defaults; self.alerts = alerts
+        collapseToIcon = defaults.object(forKey: "collapseToIcon") as? Bool ?? true
         func read<T: Decodable>(_ key: String, _: T.Type) -> T? {
             defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
         }

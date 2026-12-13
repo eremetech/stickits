@@ -36,7 +36,7 @@ final class StickitsTests: XCTestCase {
     }
     @MainActor private func session() throws -> (ModelContainer, Workspace) {
         let container = try ModelContainer(for: Memo.self, Line.self, TaskLink.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        let workspace = Workspace(context: container.mainContext, defaults: UserDefaults(suiteName: UUID().uuidString)!, alerts: Alerts())
+        let workspace = Workspace(container: container, defaults: UserDefaults(suiteName: UUID().uuidString)!, alerts: Alerts())
         return (container, workspace)
     }
     func testCalendarDaysStayLocal() throws {
@@ -112,16 +112,18 @@ final class StickitsTests: XCTestCase {
     }
     @MainActor func testWindowCollapseAndPin() throws {
         let (container, w) = try session()
+        w.collapseToIcon = false
         let memo = w.newMemo(); memo.title = "Studio errands"
-        let first = try XCTUnwrap(memo.lines.first); first.text = "Before the print shop closes"
+        let first = try XCTUnwrap(memo.lines.first); first.text = "Use the uncoated stock."
         let task = w.insert(after: first, in: memo, task: true); task.text = "Pick up the proofs"; task.due = "2026-12-11"
-        let completed = w.insert(after: task, in: memo, task: true); completed.text = "Send the artwork"; completed.done = true
+        let next = w.insert(after: task, in: memo, task: true); next.text = "Email June"
+        let completed = w.insert(after: next, in: memo, task: true); completed.text = "Send the artwork"; completed.done = true
         let controller = NoteWindow(memo: memo, workspace: w, offset: 0)
         defer { finish(container, controller) }
         let expanded = controller.window.frame
         XCTAssertLessThan(controller.window.level.rawValue, NSWindow.Level.normal.rawValue)
         memo.collapsed = true; memo.pinned = true; controller.apply()
-        XCTAssertEqual(controller.window.frame.height, 36, accuracy: 1)
+        XCTAssertEqual(controller.window.frame.height, NoteWindow.collapsedHeight, accuracy: 1)
         XCTAssertEqual(controller.window.frame.maxY, expanded.maxY, accuracy: 1)
         XCTAssertEqual(controller.window.level, .floating)
         controller.apply(placement: .desktops)
@@ -134,11 +136,17 @@ final class StickitsTests: XCTestCase {
         memo.collapsed = false; controller.apply()
         XCTAssertEqual(controller.window.frame.height, expanded.height, accuracy: 1)
         let view = try XCTUnwrap(controller.window.contentView)
-        view.layoutSubtreeIfNeeded(); view.displayIfNeeded()
-        let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
-        view.cacheDisplay(in: view.bounds, to: bitmap)
-        let attachment = XCTAttachment(data: try XCTUnwrap(bitmap.representation(using: .png, properties: [:])), uniformTypeIdentifier: "public.png")
-        attachment.name = "Desktop note"; attachment.lifetime = .keepAlways; add(attachment)
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            controller.window.appearance = NSAppearance(named: appearance)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            view.layoutSubtreeIfNeeded(); view.displayIfNeeded()
+            let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            let attachment = XCTAttachment(data: try XCTUnwrap(bitmap.representation(using: .png, properties: [:])), uniformTypeIdentifier: "public.png")
+            attachment.name = appearance == .aqua ? "Light note" : "Dark note"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
     }
     @MainActor func testDeletingAnOpenNoteDetachesTheEditor() throws {
         let (container, workspace) = try session()

@@ -8,16 +8,22 @@ enum PinPlacement: String, CaseIterable {
 }
 struct Preferences: View {
     @ObservedObject var workspace: Workspace
-    var applyPins: () -> Void
+    var applyWindowSettings: () -> Void
     @AppStorage("pinPlacement") private var placement = PinPlacement.desktops.rawValue
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var connecting: CloudAccount?
     var body: some View {
         Form {
             Section("Desktop") {
+                Picker("Collapse notes into", selection: $workspace.collapseToIcon) {
+                    Text("Desktop icon").tag(true)
+                    Text("Title bar").tag(false)
+                }.pickerStyle(.segmented)
+                Text("Choose a desktop icon and a completed-task mark in each note’s ••• menu.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Picker("Show pinned notes on", selection: $placement) {
                     ForEach(PinPlacement.allCases, id: \.self) { Text($0.rawValue).tag($0.rawValue) }
-                }.onChange(of: placement) { _, _ in applyPins() }
+                }.onChange(of: placement) { _, _ in applyWindowSettings() }
                 Toggle("Open Stickits at login", isOn: Binding(get: { launchAtLogin }, set: { value in
                     do {
                         if value { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
